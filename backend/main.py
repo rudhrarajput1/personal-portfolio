@@ -18,13 +18,12 @@ app = FastAPI(title="Portfolio Contact API")
 
 # Allow your frontend (adjust origin when you deploy)
 app.add_middleware(
-    CORSMiddleware,
+    CORSMiddleware, 
     allow_origins=["*"],  # tighten this to your real domain before going live
     allow_methods=["GET", "POST"],
     allow_headers=["*"],
 )
     
-
 def get_db():
     conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
@@ -46,16 +45,12 @@ def init_db():
     )
     conn.commit()
     conn.close()
-
-
+    
 init_db()
-
-
 class ContactIn(BaseModel):
     name: str
     email: EmailStr
     message: str
-
 
 @app.post("/contact")
 def submit_contact(payload: ContactIn):
@@ -76,7 +71,6 @@ def submit_contact(payload: ContactIn):
     conn.close()
     return {"status": "ok"}
 
-
 @app.get("/messages")
 def list_messages():
     # NOTE: no auth yet — fine for local use, lock this down before deploying publicly
@@ -84,7 +78,6 @@ def list_messages():
     rows = conn.execute("SELECT * FROM messages ORDER BY created_at DESC").fetchall()
     conn.close()
     return [dict(r) for r in rows]
-
 
 @app.get("/api/ai-news")
 def get_ai_news():

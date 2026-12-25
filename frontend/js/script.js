@@ -394,3 +394,17 @@ fetch('deploy-info.json')
   .catch(() => {
     document.getElementById('deploy-status').textContent = '';
   });
+
+
+  const eduCard = document.getElementById('education-card');
+if (eduCard) {
+  eduCard.addEventListener('mousemove', (e) => {
+    const rect = eduCard.getBoundingClientRect();
+    const x = (e.clientX - rect.left) / rect.width - 0.5;
+    const y = (e.clientY - rect.top) / rect.height - 0.5;
+    eduCard.style.transform = `rotateY(${x * 12}deg) rotateX(${-y * 12}deg)`;
+  });
+  eduCard.addEventListener('mouseleave', () => {
+    eduCard.style.transform = 'rotateY(0deg) rotateX(0deg)';
+  });
+}
