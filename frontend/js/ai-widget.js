@@ -53,6 +53,21 @@ let clickTimer = null;
 let isDragging = false;
 let offsetX = 0, offsetY = 0;
 
+widget.addEventListener('mousemove', (e) => {
+  if (isDragging) return;
+
+  const rect = widget.getBoundingClientRect();
+  const x = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
+  const y = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+
+  widget.style.transform =
+    `perspective(900px) rotateX(${-y * 10}deg) rotateY(${x * 10}deg) rotateZ(-3deg)`;
+});
+
+widget.addEventListener('mouseleave', () => {
+  widget.style.transform = '';
+});
+
 widget.addEventListener('mousedown', (e) => {
   clickCount++;
 
@@ -65,7 +80,9 @@ widget.addEventListener('mousedown', (e) => {
     clickCount = 0;
 
     isDragging = true;
-    widget.classList.add('dragging');
+    widget.style.transform = ''; 
+    widget.classList.add('dragging'); 
+
 
     const rect = widget.getBoundingClientRect();
     offsetX = e.clientX - rect.left;
