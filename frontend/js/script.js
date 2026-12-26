@@ -25,6 +25,68 @@ themeToggle.addEventListener('click', () => {
   themeToggle.textContent = themeIcons[next];
 });
 
+// ===== preload =====
+const preloader = document.getElementById('preloader');
+const preloaderLetters = document.getElementById('preloader-letters');
+
+if (preloader && preloaderLetters) {
+  const letters = Array.from(preloaderLetters.querySelectorAll('span'));
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const introDelay = 100;
+  const letterStagger = 85;
+  const revealDuration = 400;
+
+  if (reducedMotion) {
+    letters.forEach((letter) => letter.classList.add('show'));
+  } else {
+    letters.forEach((letter, i) => {
+      setTimeout(() => letter.classList.add('show'), introDelay + i * letterStagger);
+    });
+  }
+
+  const totalTime = reducedMotion
+    ? 0
+    : introDelay + Math.max(0, letters.length - 1) * letterStagger + revealDuration + 100;
+
+  window.addEventListener('load', () => {
+    setTimeout(() => preloader.classList.add('loaded'), totalTime);
+  });
+
+  const canTilt = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+  if (canTilt && !reducedMotion) {
+    preloader.addEventListener('pointermove', (event) => {
+      const bounds = preloader.getBoundingClientRect();
+      const x = (event.clientX - bounds.left) / bounds.width;
+      const y = (event.clientY - bounds.top) / bounds.height;
+
+      preloader.style.setProperty('--pointer-x', `${x * 100}%`);
+      preloader.style.setProperty('--pointer-y', `${y * 100}%`);
+
+      letters.forEach((letter) => {
+        const letterBounds = letter.getBoundingClientRect();
+        const relativeX = (event.clientX - (letterBounds.left + letterBounds.width / 2)) / (bounds.width / 2);
+        const relativeY = (event.clientY - (letterBounds.top + letterBounds.height / 2)) / (bounds.height / 2);
+        const tiltX = Math.max(-1, Math.min(1, -relativeY)) * 28;
+        const tiltY = Math.max(-1, Math.min(1, relativeX)) * 28;
+
+        letter.style.setProperty('--letter-tilt-x', `${tiltX}deg`);
+        letter.style.setProperty('--letter-tilt-y', `${tiltY}deg`);
+      });
+    });
+
+    preloader.addEventListener('pointerleave', () => {
+      preloader.style.setProperty('--pointer-x', '50%');
+      preloader.style.setProperty('--pointer-y', '50%');
+      letters.forEach((letter) => {
+        letter.style.setProperty('--letter-tilt-x', '0deg');
+        letter.style.setProperty('--letter-tilt-y', '0deg');
+      });
+    });
+  }
+}
+
+
 // =====================================================
 // NAV COLOR — switches based on section under it
 // =====================================================
