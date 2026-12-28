@@ -792,79 +792,153 @@ a *, button *, .fan-card *, [data-cursor] * {
   to { transform: translate(-4%, -3%); }
 }
 
-/*===== Projects stacked-fan (Campione-style) =====*/
+/*===== Projects carousel =====*/
    
 #projects {
-  max-width: 1100px;
-  margin: 0 auto;
-  padding: 140px 24px 0;
-  display: flex;
-  flex-direction: column;
-}
-
-.fan-track {
   position: relative;
-  height: 400vh; /* taller = more scroll distance per card = slower pacing */
-}
-
-.fan-stage {
-  position: sticky;
-  top: 10vh;
-  height: 80vh;
+  height: 100vh;
   display: flex;
   align-items: center;
   justify-content: center;
-}
-
-.fan-card {
-  position: absolute;
-  width: 320px;
-  height: 210px;
-  border-radius: 16px;
   overflow: hidden;
-  background: var(--text);
-  opacity: 0.08;
-  border: 1px solid currentColor;
-  will-change: transform, opacity;
-  /* transform/opacity/z-index are all set directly by script.js per
-     scroll frame — no CSS transition here, since we want it glued to
-     scroll position exactly, not animating on a timer. */
+  touch-action: pan-y;
 }
 
-.fan-card .preview {
+.orbit-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  user-select: none;
+}
+
+.orbit-center {
+  position: absolute;
+  top: 14%;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 12;
+  text-align: center;
+  pointer-events: none;
+  width: min(90%, 700px);
+}
+
+.orbit-center h2 {
+  margin: 0;
+}
+
+.orbit-ring {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: min(100%, 1000px);
+  transform: translateX(-50%);
+  perspective: 1200px;
+  transform-style: preserve-3d;
+  z-index: 1;
+}
+
+.orbit-card {
+  position: absolute;
+  top: 56%;
+  left: 50%;
+  width: min(460px, 84vw);
+  height: min(300px, 42vh);
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: 0 12px 30px var(--shadow);
+  cursor: pointer;
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+  transform: translate(-50%, -50%);
+  opacity: 0;
+  transition:
+    transform var(--focus-duration, 520ms) cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 300ms ease-out;
+}
+
+.orbit-ring.is-visible .orbit-card.is-intro {
+  opacity: 1;
+}
+
+.orbit-ring.is-expanded .orbit-card {
+  transform: var(--fan-transform);
+  opacity: 1;
+  cursor: zoom-in;
+}
+
+.orbit-ring.is-focused .orbit-card:not(.is-focused-card) {
+  opacity: 0.16;
+}
+
+.orbit-ring.is-focused .orbit-card.is-focused-card {
+  opacity: 1;
+  cursor: zoom-out;
+}
+
+.orbit-ring.is-expanding .orbit-card {
+  animation: project-card-fan-out var(--fan-duration, 900ms) cubic-bezier(0.22, 1, 0.36, 1) var(--fan-delay, 0ms) both;
+  will-change: transform, opacity;
+}
+
+@keyframes project-card-fan-out {
+  0% {
+    transform: translate(-50%, -50%) translate3d(0, 0, 25px) rotateY(0deg) scale(1);
+    opacity: var(--fan-start-opacity, 0);
+  }
+
+  42% {
+    transform: translate(-50%, -50%) translate3d(0, 0, -170px) rotateY(90deg) scale(0.82);
+    opacity: 1;
+  }
+
+  100% {
+    transform: var(--fan-transform);
+    opacity: 1;
+  }
+}
+
+.orbit-card:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}
+
+.orbit-card .preview {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  opacity: 0;
-  transition: opacity 0.4s ease;
+  opacity: 0.85;
+  pointer-events: none;
 }
 
-.fan-card.is-active .preview {
-  opacity: 1;
-}
-
-.fan-card .label {
+.orbit-card .label {
   position: absolute;
-  bottom: 12px;
-  left: 16px;
-  font-size: 0.95rem;
+  bottom: 10px;
+  left: 12px;
+  font-size: 0.8rem;
   font-weight: 600;
+  color: #fff;
+  text-shadow: 0 2px 6px rgba(0,0,0,0.5);
   z-index: 2;
-  color: var(--text);
-  text-shadow: 0 2px 6px rgba(0,0,0,0.3);
 }
 
-.fan-hint {
-  text-align: center;
-  padding: 24px;
-  font-size: 0.85rem;
-  opacity: 0.6;
+@media (prefers-reduced-motion: reduce) {
+  .orbit-card {
+    transition: opacity 200ms ease-out;
+  }
+
+  .orbit-ring.is-expanding .orbit-card {
+    animation: none;
+  }
+
+  .orbit-card .label {
+    transition: opacity 200ms ease-out;
+  }
 }
-
-.project-card h3 { font-size: 1.3rem; margin-bottom: 10px; }
-
 
 /* ===== Upcoming Projects — scroll-linked grow + image overlap ===== */
 #upcoming-projects {
