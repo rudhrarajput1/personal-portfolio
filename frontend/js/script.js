@@ -230,7 +230,7 @@ setInterval(() => {
 // =====================================================
 // ABOUT — scroll-driven zoom window + splitting text
 // =====================================================
-const aboutTrack = document.getElementById('about-track');
+const aboutTrack = document.getElementById('about');
 const aboutWindow = document.getElementById('about-window');
 const aboutWordTop = document.getElementById('about-word-top');
 const aboutWordBottom = document.getElementById('about-word-bottom');
@@ -423,7 +423,7 @@ if (upcomingSection && upcomingTrack && upcomingCard && upcomingImage) {
     progress = Math.max(0, Math.min(1, progress));
 
     // Card grows in place — position is fixed via CSS, JS only controls size
-    const growProgress = Math.min(1, progress / 0.5);
+    const growProgress = Math.min(1, progress / 0.75);
     const minW = 420, maxW = window.innerWidth * 0.8;
     const minH = 260, maxH = window.innerHeight * 0.7;
     upcomingCard.style.width = `${lerp(minW, maxW, growProgress)}px`;
@@ -451,10 +451,10 @@ fetch('deploy-info.json')
     const text = daysAgo === 0
       ? 'Deployed today'
       : `Last deployed ${daysAgo} day${daysAgo === 1 ? '' : 's'} ago`;
-    document.getElementById('deploy-status').textContent = text;
+    document.getElementById('deployed-status').textContent = text;
   })
   .catch(() => {
-    document.getElementById('deploy-status').textContent = '';
+    document.getElementById('deployed-status').textContent = '';
   });
 
 
