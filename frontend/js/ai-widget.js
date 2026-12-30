@@ -47,46 +47,102 @@ function loadHeadlines() {
 }
 loadHeadlines();
 
-// ---- Drag logic: double-click, then drag while held ----
-let clickCount = 0;
-let clickTimer = null;
+// ---- Drag logic: double-click, then drag; trackpad movement ends on the next click ----
 let isDragging = false;
+let isStickyDragging = false;
+let isSecondPressDrag = false;
+let draggedOnSecondPress = false;
+let dragStartX = 0, dragStartY = 0;
 let offsetX = 0, offsetY = 0;
 
+widget.addEventListener('mousemove', (e) => {
+  if (isDragging) return;
+
+  const rect = widget.getBoundingClientRect();
+  const x = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
+  const y = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+
+  widget.style.transform =
+    `perspective(900px) rotateX(${-y * 10}deg) rotateY(${x * 10}deg) rotateZ(-3deg)`;
+});
+
+widget.addEventListener('mouseleave', () => {
+  widget.style.transform = '';
+});
+
 widget.addEventListener('mousedown', (e) => {
-  clickCount++;
+  if (isStickyDragging || e.detail !== 2) return;
 
-  if (clickCount === 1) {
-    clickTimer = setTimeout(() => { clickCount = 0; }, 400);
-  }
+  isDragging = true;
+  isSecondPressDrag = true;
+  draggedOnSecondPress = false;
+  dragStartX = e.clientX;
+  dragStartY = e.clientY;
+  widget.style.transform = '';
+  widget.classList.add('dragging');
 
-  if (clickCount === 2) {
-    clearTimeout(clickTimer);
-    clickCount = 0;
+  const rect = widget.getBoundingClientRect();
+  offsetX = e.clientX - rect.left;
+  offsetY = e.clientY - rect.top;
 
-    isDragging = true;
-    widget.classList.add('dragging');
+  e.preventDefault();
+});
 
-    const rect = widget.getBoundingClientRect();
-    offsetX = e.clientX - rect.left;
-    offsetY = e.clientY - rect.top;
-
-    e.preventDefault();
-  }
+window.addEventListener('mousedown', () => {
+  if (!isStickyDragging) return;
+  isStickyDragging = false;
+  isDragging = false;
+  widget.classList.remove('dragging');
+  snapToSection();
 });
 
 window.addEventListener('mousemove', (e) => {
   if (!isDragging) return;
+  const deltaX = e.clientX - dragStartX;
+  const deltaY = e.clientY - dragStartY;
+  if ((e.buttons & 1) && deltaX * deltaX + deltaY * deltaY > 16) {
+    draggedOnSecondPress = true;
+  }
   widget.style.left = `${e.clientX - offsetX + window.scrollX}px`;
   widget.style.top = `${e.clientY - offsetY + window.scrollY}px`;
 });
 
 window.addEventListener('mouseup', () => {
   if (isDragging) {
+    if (isSecondPressDrag) {
+      setTimeout(() => {
+        if (!isSecondPressDrag) return;
+        isSecondPressDrag = false;
+        isDragging = false;
+        widget.classList.remove('dragging');
+        snapToSection();
+      }, 0);
+      return;
+    }
+
     isDragging = false;
     widget.classList.remove('dragging');
     snapToSection();
   }
+});
+
+widget.addEventListener('dblclick', (e) => {
+  isSecondPressDrag = false;
+  if (draggedOnSecondPress) {
+    draggedOnSecondPress = false;
+    isDragging = false;
+    widget.classList.remove('dragging');
+    snapToSection();
+    return;
+  }
+
+  isDragging = true;
+  isStickyDragging = true;
+  widget.style.transform = '';
+  widget.classList.add('dragging');
+  const rect = widget.getBoundingClientRect();
+  offsetX = e.clientX - rect.left;
+  offsetY = e.clientY - rect.top;
 });
 
 // ---- Snap to bottom-right of whichever section it's dropped in ----

@@ -18,6 +18,141 @@ img, video { max-width: 100%; display: block; }
 ul { list-style: none; }
 a { text-decoration: none; color: inherit; }
 
+/* ===== Preloader ===== */
+
+#preloader {
+  --pointer-x: 50%;
+  --pointer-y: 50%;
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  overflow: hidden;
+  background: var(--bg) url("../images/preloader-background.jpg") center / cover no-repeat;
+  transition: clip-path 0.9s cubic-bezier(0.76, 0, 0.24, 1);
+  clip-path: inset(0 0 0 0);
+  perspective: 1400px;
+  isolation: isolate;
+}
+
+#preloader::before,
+#preloader::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  pointer-events: none;
+}
+
+#preloader::before {
+  z-index: -1;
+  background: radial-gradient(ellipse at var(--pointer-x) var(--pointer-y), rgba(255,255,255,0.12), transparent 42%);
+  opacity: 0.45;
+  mask-image: radial-gradient(ellipse at center, #000 8%, transparent 76%);
+}
+
+#preloader::after {
+  z-index: -1;
+  background:
+    linear-gradient(rgba(0,0,0,0.2), rgba(0,0,0,0.3)),
+    radial-gradient(ellipse at center, transparent 30%, rgba(0,0,0,0.48) 100%);
+}
+
+#preloader.loaded {
+  clip-path: inset(0 0 100% 0);
+  pointer-events: none;
+}
+
+.preloader-scene {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  transform-style: preserve-3d;
+}
+
+.preloader-letters {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 0 3vw;
+  perspective: 1000px;
+  transform-style: preserve-3d;
+}
+
+.preloader-letters span {
+  --letter-tilt-x: 0deg;
+  --letter-tilt-y: 0deg;
+  --letter-intro-yaw: 0deg;
+  font-family: "Bebas Neue", sans-serif;
+  font-size: clamp(4rem, 13vw, 11rem);
+  line-height: 1;
+  color: #fff;
+  opacity: 0;
+  transform: rotateX(var(--letter-tilt-x)) rotateY(var(--letter-tilt-y)) rotateY(var(--letter-intro-yaw)) rotateX(-75deg) translateY(28px) translateZ(-90px);
+  transform-origin: 50% 100%;
+  text-shadow: 0 1px 0 rgba(0,0,0,0.65), 0 3px 0 rgba(0,0,0,0.45), 0 12px 24px rgba(0,0,0,0.8);
+  transition: opacity 0.3s ease, transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.preloader-letters span:nth-child(odd) {
+  --letter-intro-yaw: -35deg;
+}
+
+.preloader-letters span.show {
+  opacity: 1;
+  transform: rotateX(var(--letter-tilt-x)) rotateY(var(--letter-tilt-y)) translateY(0) translateZ(30px);
+}
+
+.preloader-caption {
+  position: absolute;
+  right: 5vw;
+  bottom: 5vh;
+  color: #fff;
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  opacity: 0.68;
+  text-transform: uppercase;
+  text-shadow: 0 2px 8px rgba(0,0,0,0.9);
+  transform: translateZ(55px);
+}
+
+.preloader-caption::before {
+  display: inline-block;
+  width: 1.8rem;
+  height: 1px;
+  margin: 0 0.75rem 0.25rem 0;
+  background: currentColor;
+  content: "";
+}
+
+@media (max-width: 640px) {
+  .preloader-letters {
+    gap: 0.015em;
+  }
+
+  .preloader-letters span {
+    font-size: clamp(3rem, 12vw, 5rem);
+  }
+
+  .preloader-caption {
+    right: 6vw;
+    bottom: 4vh;
+    font-size: 0.58rem;
+  }
+
+  .preloader-caption span {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #preloader,
+  .preloader-scene,
+  .preloader-letters span {
+    transition-duration: 0.01ms;
+  }
+}
 
 /* ===== Theme variables ===== */
 :root {
@@ -105,6 +240,36 @@ section h2 {
 #navbar nav ul {
   display: flex;
   gap: 64px;
+}
+
+@media (max-width: 640px) {
+  #navbar {
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 8px;
+    padding: 18px 12px;
+  }
+
+  #navbar .logo {
+    display: none;
+  }
+
+  #navbar nav {
+    justify-self: stretch;
+  }
+
+  #navbar nav ul {
+    justify-content: space-between;
+    gap: clamp(4px, 2vw, 12px);
+  }
+
+  #navbar nav a {
+    font-size: clamp(0.65rem, 2.7vw, 0.85rem);
+    white-space: nowrap;
+  }
+
+  .nav-actions {
+    margin-left: 0;
+  }
 }
 
 /* ===== Hero ===== */
@@ -511,22 +676,31 @@ a *, button *, .fan-card *, [data-cursor] * {
 .ai-widget {
   position: absolute;
   width: 220px;
-  background: rgba(255,255,255,0.08);
+  background: var(--surface);
   backdrop-filter: blur(16px) saturate(140%);
   -webkit-backdrop-filter: blur(16px) saturate(140%);
-  border: 1px solid rgba(255,255,255,0.18);
+  border: 1px solid var(--border);
   border-radius: 14px;
-  box-shadow: 0 8px 32px rgba(0,0,0,0.3),
-        inset  0 1px 1px rgba(255,255,255,0.9);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.28),
+        0 24px 48px rgba(0,0,0,0.18),
+        inset  0 1px 1px rgba(255,255,255,0.1);
   z-index: 500;
   overflow: hidden;
   user-select: none;
   cursor: grab;
-  transform: rotate(-3deg);
+  transform: perspective(900px) rotateZ(-3deg);
+  transform-style: preserve-3d;
   transition: top 0.35s cubic-bezier(0.22, 1, 0.36, 1),
               left 0.35s cubic-bezier(0.22, 1, 0.36, 1),
-              transform 0.25s ease,
+              transform 0.12s ease-out,
+              box-shadow 0.3s ease,
               opacity 0.25s ease;
+}
+
+[data-theme="dark"] .ai-widget {
+  box-shadow: 0 8px 24px rgba(255,255,255,0.12),
+              0 24px 48px rgba(0,0,0,0.55),
+              inset 0 1px 1px rgba(255,255,255,0.9);
 }
 
 .ai-widget.dragging {
@@ -545,7 +719,7 @@ a *, button *, .fan-card *, [data-cursor] * {
   font-size: 0.75rem;
   font-weight: 600;
   letter-spacing: 0.05em;
-  border-bottom: 1px solid rgba(255,255,255,0.15);
+  border-bottom: 1px solid var(--border);
   opacity: 0.7;
 }
 
@@ -618,79 +792,153 @@ a *, button *, .fan-card *, [data-cursor] * {
   to { transform: translate(-4%, -3%); }
 }
 
-/*===== Projects stacked-fan (Campione-style) =====*/
+/*===== Projects carousel =====*/
    
 #projects {
-  max-width: 1100px;
-  margin: 0 auto;
-  padding: 140px 24px 0;
-  display: flex;
-  flex-direction: column;
-}
-
-.fan-track {
   position: relative;
-  height: 400vh; /* taller = more scroll distance per card = slower pacing */
-}
-
-.fan-stage {
-  position: sticky;
-  top: 10vh;
-  height: 80vh;
+  height: 100vh;
   display: flex;
   align-items: center;
   justify-content: center;
-}
-
-.fan-card {
-  position: absolute;
-  width: 320px;
-  height: 210px;
-  border-radius: 16px;
   overflow: hidden;
-  background: var(--text);
-  opacity: 0.08;
-  border: 1px solid currentColor;
-  will-change: transform, opacity;
-  /* transform/opacity/z-index are all set directly by script.js per
-     scroll frame — no CSS transition here, since we want it glued to
-     scroll position exactly, not animating on a timer. */
+  touch-action: pan-y;
 }
 
-.fan-card .preview {
+.orbit-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  user-select: none;
+}
+
+.orbit-center {
+  position: absolute;
+  top: 14%;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 12;
+  text-align: center;
+  pointer-events: none;
+  width: min(90%, 700px);
+}
+
+.orbit-center h2 {
+  margin: 0;
+}
+
+.orbit-ring {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: min(100%, 1000px);
+  transform: translateX(-50%);
+  perspective: 1200px;
+  transform-style: preserve-3d;
+  z-index: 1;
+}
+
+.orbit-card {
+  position: absolute;
+  top: 56%;
+  left: 50%;
+  width: min(460px, 84vw);
+  height: min(300px, 42vh);
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: 0 12px 30px var(--shadow);
+  cursor: pointer;
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+  transform: translate(-50%, -50%);
+  opacity: 0;
+  transition:
+    transform var(--focus-duration, 520ms) cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 300ms ease-out;
+}
+
+.orbit-ring.is-visible .orbit-card.is-intro {
+  opacity: 1;
+}
+
+.orbit-ring.is-expanded .orbit-card {
+  transform: var(--fan-transform);
+  opacity: 1;
+  cursor: zoom-in;
+}
+
+.orbit-ring.is-focused .orbit-card:not(.is-focused-card) {
+  opacity: 0.16;
+}
+
+.orbit-ring.is-focused .orbit-card.is-focused-card {
+  opacity: 1;
+  cursor: zoom-out;
+}
+
+.orbit-ring.is-expanding .orbit-card {
+  animation: project-card-fan-out var(--fan-duration, 900ms) cubic-bezier(0.22, 1, 0.36, 1) var(--fan-delay, 0ms) both;
+  will-change: transform, opacity;
+}
+
+@keyframes project-card-fan-out {
+  0% {
+    transform: translate(-50%, -50%) translate3d(0, 0, 25px) rotateY(0deg) scale(1);
+    opacity: var(--fan-start-opacity, 0);
+  }
+
+  42% {
+    transform: translate(-50%, -50%) translate3d(0, 0, -170px) rotateY(90deg) scale(0.82);
+    opacity: 1;
+  }
+
+  100% {
+    transform: var(--fan-transform);
+    opacity: 1;
+  }
+}
+
+.orbit-card:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}
+
+.orbit-card .preview {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  opacity: 0;
-  transition: opacity 0.4s ease;
+  opacity: 0.85;
+  pointer-events: none;
 }
 
-.fan-card.is-active .preview {
-  opacity: 1;
-}
-
-.fan-card .label {
+.orbit-card .label {
   position: absolute;
-  bottom: 12px;
-  left: 16px;
-  font-size: 0.95rem;
+  bottom: 10px;
+  left: 12px;
+  font-size: 0.8rem;
   font-weight: 600;
+  color: #fff;
+  text-shadow: 0 2px 6px rgba(0,0,0,0.5);
   z-index: 2;
-  color: var(--text);
-  text-shadow: 0 2px 6px rgba(0,0,0,0.3);
 }
 
-.fan-hint {
-  text-align: center;
-  padding: 24px;
-  font-size: 0.85rem;
-  opacity: 0.6;
+@media (prefers-reduced-motion: reduce) {
+  .orbit-card {
+    transition: opacity 200ms ease-out;
+  }
+
+  .orbit-ring.is-expanding .orbit-card {
+    animation: none;
+  }
+
+  .orbit-card .label {
+    transition: opacity 200ms ease-out;
+  }
 }
-
-.project-card h3 { font-size: 1.3rem; margin-bottom: 10px; }
-
 
 /* ===== Upcoming Projects — scroll-linked grow + image overlap ===== */
 #upcoming-projects {
@@ -701,7 +949,7 @@ a *, button *, .fan-card *, [data-cursor] * {
 
 .upcoming-track {
   position: relative;
-  height: 220vh; /* scroll distance for the whole grow+reveal */
+  height: 150vh;
 }
 
 .upcoming-stage {
@@ -884,13 +1132,30 @@ a *, button *, .fan-card *, [data-cursor] * {
 }
 
 #contact {
+  position: relative;
+  isolation: isolate;
   max-width: 1100px;
   margin: 0 auto;
-  padding: 150px 24px;
+  padding: 80px 24px;
   min-height: 80vh;
   display: flex;
   flex-direction: column;
   justify-content: center;
+}
+
+#contact .smoke-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+#contact h2,
+#contact form {
+  position: relative;
+  z-index: 1;
 }
 
 /* ===== Footer ===== */

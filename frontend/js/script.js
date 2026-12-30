@@ -25,6 +25,68 @@ themeToggle.addEventListener('click', () => {
   themeToggle.textContent = themeIcons[next];
 });
 
+// ===== preload =====
+const preloader = document.getElementById('preloader');
+const preloaderLetters = document.getElementById('preloader-letters');
+
+if (preloader && preloaderLetters) {
+  const letters = Array.from(preloaderLetters.querySelectorAll('span'));
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const introDelay = 100;
+  const letterStagger = 85;
+  const revealDuration = 400;
+
+  if (reducedMotion) {
+    letters.forEach((letter) => letter.classList.add('show'));
+  } else {
+    letters.forEach((letter, i) => {
+      setTimeout(() => letter.classList.add('show'), introDelay + i * letterStagger);
+    });
+  }
+
+  const totalTime = reducedMotion
+    ? 0
+    : introDelay + Math.max(0, letters.length - 1) * letterStagger + revealDuration + 100;
+
+  window.addEventListener('load', () => {
+    setTimeout(() => preloader.classList.add('loaded'), totalTime);
+  });
+
+  const canTilt = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+  if (canTilt && !reducedMotion) {
+    preloader.addEventListener('pointermove', (event) => {
+      const bounds = preloader.getBoundingClientRect();
+      const x = (event.clientX - bounds.left) / bounds.width;
+      const y = (event.clientY - bounds.top) / bounds.height;
+
+      preloader.style.setProperty('--pointer-x', `${x * 100}%`);
+      preloader.style.setProperty('--pointer-y', `${y * 100}%`);
+
+      letters.forEach((letter) => {
+        const letterBounds = letter.getBoundingClientRect();
+        const relativeX = (event.clientX - (letterBounds.left + letterBounds.width / 2)) / (bounds.width / 2);
+        const relativeY = (event.clientY - (letterBounds.top + letterBounds.height / 2)) / (bounds.height / 2);
+        const tiltX = Math.max(-1, Math.min(1, -relativeY)) * 28;
+        const tiltY = Math.max(-1, Math.min(1, relativeX)) * 28;
+
+        letter.style.setProperty('--letter-tilt-x', `${tiltX}deg`);
+        letter.style.setProperty('--letter-tilt-y', `${tiltY}deg`);
+      });
+    });
+
+    preloader.addEventListener('pointerleave', () => {
+      preloader.style.setProperty('--pointer-x', '50%');
+      preloader.style.setProperty('--pointer-y', '50%');
+      letters.forEach((letter) => {
+        letter.style.setProperty('--letter-tilt-x', '0deg');
+        letter.style.setProperty('--letter-tilt-y', '0deg');
+      });
+    });
+  }
+}
+
+
 // =====================================================
 // NAV COLOR — switches based on section under it
 // =====================================================
@@ -168,7 +230,7 @@ setInterval(() => {
 // =====================================================
 // ABOUT — scroll-driven zoom window + splitting text
 // =====================================================
-const aboutTrack = document.getElementById('about-track');
+const aboutTrack = document.getElementById('about');
 const aboutWindow = document.getElementById('about-window');
 const aboutWordTop = document.getElementById('about-word-top');
 const aboutWordBottom = document.getElementById('about-word-bottom');
@@ -256,82 +318,190 @@ if (skillsTrack && skillsStage) {
 }
 
 // =====================================================
-// PROJECTS — scroll-linked stacked fan (Campione-style)
+// PROJECTS — click-triggered card fan
 // =====================================================
 
+const projectsSection = document.getElementById('projects');
+const orbitRing = document.getElementById('orbit-ring');
 
-const fanTrack = document.getElementById('fan-track');
-const fanStage = document.getElementById('fan-stage');
+if (projectsSection && orbitRing) {
+  const cards = Array.from(orbitRing.querySelectorAll('.orbit-card'));
+  const INTRO_INDEX = 0;
+  const CENTER_INDEX = cards.length > 1 ? 1 : 0;
+  const FAN_DURATION = 900;
+  const FAN_STAGGER = 70;
+  const FOCUS_DURATION = 520;
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let expanded = false;
+  let focusedIndex = null;
 
-if (fanTrack && fanStage) {
-  const cards = Array.from(fanStage.querySelectorAll('.fan-card'));
-  const n = cards.length;
+  orbitRing.style.setProperty('--fan-duration', `${FAN_DURATION}ms`);
+  orbitRing.style.setProperty('--focus-duration', `${FOCUS_DURATION}ms`);
 
-  // Fixed scattered positions (like the reference fan image) — one
-  // per card, by index. Tweak x/y/rotate here to adjust the scatter look.
-  const fanPositions = [
-    { x: -140, y: 50,  rotate: -10 },
-    { x: -45,  y: 15,  rotate: -4  },
-    { x: 45,   y: -15, rotate: 4   },
-    { x: 140,  y: -50, rotate: 10  },
-  ];
+  function setCardLayout() {
+    const spacing = Math.min(cards[0].offsetWidth * 0.68, orbitRing.clientWidth * 0.34);
 
-  const frontPosition = { x: 0, y: 0, rotate: 0 };
+    cards.forEach((card, index) => {
+      const slot = (index - CENTER_INDEX + cards.length) % cards.length;
+      let x = 0;
+      let y = 0;
+      let z = 35;
+      let rotateY = 0;
+      let rotateZ = 0;
+      let scale = 1;
+      let zIndex = 10;
 
-  function lerp(a, b, t) {
-    return a + (b - a) * t;
-  }
-
-  function updateFan() {
-    const rect = fanTrack.getBoundingClientRect();
-    const trackHeight = fanTrack.offsetHeight;
-    const viewportHeight = window.innerHeight;
-    const scrolled = -rect.top;
-    const scrollableDistance = trackHeight - viewportHeight;
-    let progress = scrolled / scrollableDistance;
-    progress = Math.max(0, Math.min(1, progress)); // clamp 0–1
-
-    // Which card "should" be front-and-center right now, as a continuous
-    // (not integer) value — e.g. 1.5 means halfway between card 1 and 2.
-    const activeFloat = progress * (n - 1);
-
-    cards.forEach((card, i) => {
-      // How close this card is to being the active one right now.
-      // 1 = fully active/front, 0 = one full step away or more (fully fanned).
-      const closeness = Math.max(0, 1 - Math.abs(activeFloat - i));
-      const fan = fanPositions[i];
-      const x = lerp(fan.x, frontPosition.x, closeness);
-      const y = lerp(fan.y, frontPosition.y, closeness);
-      const rotate = lerp(fan.rotate, frontPosition.rotate, closeness);
-      const scale = lerp(0.82, 1.08, closeness);
-      const opacity = lerp(0.35, 1, closeness);
-
-      card.style.transform =
-        `translate(${x}px, ${y}px) rotate(${rotate}deg) scale(${scale})`;
-      card.style.opacity = opacity;
-      // Closer-to-active cards sit on top of the stack.
-      card.style.zIndex = Math.round(closeness * 100);
-
-      const vid = card.querySelector('video');
-      const isActive = closeness > 0.85;
-      card.classList.toggle('is-active', isActive);
-      if (vid) {
-        if (isActive) vid.play();
-        else { vid.pause(); }
+      if (slot === 1) {
+        x = spacing * 0.68;
+        y = 12;
+        z = -75;
+        rotateY = -34;
+        rotateZ = 3;
+        scale = 0.84;
+        zIndex = 5;
+      } else if (slot === cards.length - 1) {
+        x = -spacing * 0.68;
+        z = -80;
+        rotateY = 34;
+        rotateZ = -3;
+        scale = 0.84;
+        zIndex = 4;
+      } else if (slot !== 0) {
+        x = -spacing * 0.3;
+        y = 105;
+        z = -140;
+        rotateY = 14;
+        rotateZ = -8;
+        scale = 0.74;
+        zIndex = 7;
       }
+
+      let transform = `translate(-50%, -50%) translate3d(${x}px, ${y}px, ${z}px) rotateY(${rotateY}deg) rotateZ(${rotateZ}deg) scale(${scale})`;
+      if (prefersReducedMotion && index === INTRO_INDEX) {
+        transform = 'translate(-50%, -50%)';
+      } else if (!prefersReducedMotion && expanded && index === focusedIndex) {
+        const focusScale = Math.min(1.22, (window.innerWidth - 32) / card.offsetWidth);
+        transform = `translate(-50%, -50%) translate3d(0, 0, 180px) scale(${focusScale})`;
+      }
+      card.style.setProperty('--fan-transform', transform);
+      card.style.setProperty('--fan-delay', `${slot * FAN_STAGGER}ms`);
+      card.style.setProperty('--fan-start-opacity', String(index === INTRO_INDEX ? 1 : 0));
+      card.style.transform = expanded || (prefersReducedMotion && index !== INTRO_INDEX)
+        ? transform
+        : 'translate(-50%, -50%)';
+      card.style.zIndex = String(focusedIndex === index ? 20 : index === INTRO_INDEX && !expanded ? 10 : zIndex);
+      card.style.pointerEvents = expanded || index === INTRO_INDEX ? 'auto' : 'none';
+      card.classList.toggle('is-focused-card', focusedIndex === index);
+      card.setAttribute('aria-pressed', String(focusedIndex === index));
     });
   }
 
-  window.addEventListener('scroll', updateFan, { passive: true });
-  window.addEventListener('resize', updateFan);
-  updateFan(); // correct positions on load, before any scrolling
+  function finishFan(event) {
+    if (event.animationName !== 'project-card-fan-out') return;
+    const remaining = Number(orbitRing.dataset.animationsRemaining) - 1;
+    orbitRing.dataset.animationsRemaining = String(remaining);
+    if (remaining === 0) orbitRing.classList.remove('is-expanding');
+  }
+
+  function revealCards() {
+    if (expanded) return;
+    expanded = true;
+    orbitRing.classList.add('is-expanded');
+    cards.forEach((card) => {
+      card.setAttribute('aria-hidden', 'false');
+      card.setAttribute('tabindex', '0');
+      card.setAttribute('role', 'button');
+      card.setAttribute('aria-label', card.querySelector('.label').textContent.trim());
+      card.setAttribute('aria-pressed', 'false');
+    });
+    introCard.setAttribute('aria-expanded', 'true');
+
+    if (prefersReducedMotion) {
+      setCardLayout();
+      return;
+    }
+
+    orbitRing.dataset.animationsRemaining = String(cards.length);
+    orbitRing.classList.add('is-expanding');
+    setCardLayout();
+  }
+
+  function handleCardAction(index) {
+    if (!expanded) {
+      if (index === INTRO_INDEX) revealCards();
+      return;
+    }
+    if (orbitRing.classList.contains('is-expanding')) return;
+
+    focusedIndex = focusedIndex === index ? null : index;
+    orbitRing.classList.toggle('is-focused', focusedIndex !== null);
+    setCardLayout();
+  }
+
+  const introCard = cards[INTRO_INDEX];
+  introCard.classList.add('is-intro');
+  introCard.setAttribute('aria-label', `Reveal project cards, starting with ${introCard.querySelector('.label').textContent.trim()}`);
+  introCard.setAttribute('aria-pressed', 'false');
+  introCard.setAttribute('aria-expanded', 'false');
+  cards.forEach((card, index) => {
+    if (index !== INTRO_INDEX) {
+      card.setAttribute('aria-hidden', 'true');
+      card.setAttribute('tabindex', '-1');
+    }
+    card.addEventListener('animationend', finishFan);
+    card.addEventListener('click', () => handleCardAction(index));
+    card.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        handleCardAction(index);
+      }
+    });
+  });
+
+  orbitRing.addEventListener('click', (event) => {
+    if (!expanded || event.target !== orbitRing) return;
+    const point = { x: event.clientX, y: event.clientY };
+    const hitCard = cards
+      .map((card, index) => ({ card, index, rect: card.getBoundingClientRect() }))
+      .filter(({ card, rect }) => (
+        card.style.pointerEvents !== 'none'
+        && point.x >= rect.left && point.x <= rect.right
+        && point.y >= rect.top && point.y <= rect.bottom
+      ))
+      .sort((a, b) => Number(b.card.style.zIndex) - Number(a.card.style.zIndex))[0];
+    if (hitCard) handleCardAction(hitCard.index);
+  });
+
+  projectsSection.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && focusedIndex !== null) {
+      event.preventDefault();
+      const focusedCard = cards[focusedIndex];
+      focusedIndex = null;
+      orbitRing.classList.remove('is-focused');
+      setCardLayout();
+      focusedCard.focus();
+    }
+  });
+
+  window.addEventListener('resize', setCardLayout);
+  setCardLayout();
+
+  if ('IntersectionObserver' in window) {
+    const projectObserver = new IntersectionObserver((entries, observer) => {
+      if (entries.some((entry) => entry.isIntersecting)) {
+        orbitRing.classList.add('is-visible');
+        observer.disconnect();
+      }
+    }, { threshold: 0.25 });
+    projectObserver.observe(projectsSection);
+  } else {
+    orbitRing.classList.add('is-visible');
+  }
 }
 
-
- // =====================================================
+// =====================================================
 // UPCOMING PROJECTS — card and image grow in place
 // =====================================================
-
 const upcomingSection = document.getElementById('upcoming-projects');
 const upcomingTrack = document.getElementById('upcoming-track');
 const upcomingCard = document.getElementById('upcoming-card');
@@ -361,7 +531,7 @@ if (upcomingSection && upcomingTrack && upcomingCard && upcomingImage) {
     progress = Math.max(0, Math.min(1, progress));
 
     // Card grows in place — position is fixed via CSS, JS only controls size
-    const growProgress = Math.min(1, progress / 0.5);
+    const growProgress = Math.min(1, progress / 0.75);
     const minW = 420, maxW = window.innerWidth * 0.8;
     const minH = 260, maxH = window.innerHeight * 0.7;
     upcomingCard.style.width = `${lerp(minW, maxW, growProgress)}px`;
@@ -389,10 +559,10 @@ fetch('deploy-info.json')
     const text = daysAgo === 0
       ? 'Deployed today'
       : `Last deployed ${daysAgo} day${daysAgo === 1 ? '' : 's'} ago`;
-    document.getElementById('deploy-status').textContent = text;
+    document.getElementById('deployed-status').textContent = text;
   })
   .catch(() => {
-    document.getElementById('deploy-status').textContent = '';
+    document.getElementById('deployed-status').textContent = '';
   });
 
 
