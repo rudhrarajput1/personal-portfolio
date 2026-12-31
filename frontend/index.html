@@ -88,15 +88,137 @@
   <!-- ================= EDUCATION ================= -->
  <section id="education">
   <h2>EDUCATION</h2>
-  <div class="education-card" id="education-card">
-    <div class="education-card-inner">
-      <h3>Bachelor of Computer Applications</h3>
-      <p class="meta">AI &amp; Machine Learning &mdash; in progress</p>
-      <p>
-        Currently pursuing my BCA with a focus on Artificial Intelligence and Machine Learning.
-        Exploring programming, AI/ML concepts, web development, and software projects while
-        building my skills through practical work.
-      </p>
+  <div class="education-card" id="education-card" role="group" tabindex="0" aria-label="Open education back panel" aria-expanded="false">
+     <div class="education-card-inner">
+       <div class="education-card-face education-card-front">
+         <h3>Bachelor of Computer Applications (BCA)</h3>
+         <p class="meta">Specialization: Artificial Intelligence &amp; Machine Learning &mdash; in progress</p>
+         <p>
+           A focused academic foundation, with practical learning continuing beyond the classroom.
+         </p>
+         <span class="education-flip-hint">Click to flip</span>
+       </div>
+       <div class="education-card-face education-card-back" aria-hidden="true">
+        <button class="education-back-button" id="education-back-button" type="button" aria-label="Back to front">
+          <span aria-hidden="true">&larr;</span> Back to front
+        </button>
+         <div class="education-back-content">
+        <div class="education-back-header">
+          <p class="education-back-kicker">Behind the degree</p>
+          <h3>Learning in motion</h3>
+        </div>
+        <div class="education-workflow" aria-label="Education and learning workflow">
+          <div class="education-learning-group">
+            <div class="education-workflow-node">
+              <div class="education-workflow-stage">
+                <div>
+                  <span class="workflow-status">Foundation</span>
+                  <h4>Coursework &amp; self-study</h4>
+                </div>
+              </div>
+            </div>
+            <span class="education-root-link" aria-hidden="true"></span>
+            <div class="education-topic-columns" aria-label="Coursework topics">
+              <ul class="education-topic-column"><li class="education-topic-node">Python</li></ul>
+              <ul class="education-topic-column"><li class="education-topic-node">Data structures</li></ul>
+              <ul class="education-topic-column"><li class="education-topic-node">Web development fundamentals</li></ul>
+            </div>
+          </div>
+          <span class="education-workflow-link" aria-hidden="true"></span>
+          <div class="education-learning-group">
+            <div class="education-workflow-node">
+              <div class="education-workflow-stage">
+                <div>
+                  <span class="workflow-status">In progress</span>
+                  <h4>Currently learning</h4>
+                </div>
+              </div>
+            </div>
+            <span class="education-root-link" aria-hidden="true"></span>
+            <div class="education-topic-columns" aria-label="Current learning topics">
+              <ul class="education-topic-column">
+                <li class="education-topic-node">LangChain</li>
+                <li class="education-topic-node">CrewAI</li>
+              </ul>
+              <ul class="education-topic-column">
+                <li class="education-topic-node">LangGraph</li>
+                <li class="education-topic-node">MCP (Model Context Protocol)</li>
+              </ul>
+              <ul class="education-topic-column">
+                <li class="education-topic-node">Agentic AI</li>
+                <li class="education-topic-node">AI agents</li>
+                <li class="education-topic-node education-github-topic">
+                  <button class="education-github-node" id="education-github-toggle" type="button" aria-expanded="false" aria-controls="education-github-panel">
+                    <span class="education-github-node-title">GitHub</span>
+                    <span class="education-github-node-action">View activity</span>
+                  </button>
+                </li>
+              </ul>
+            </div>
+            <div class="education-github-connector" aria-hidden="true"></div>
+            <section class="education-github-panel" id="education-github-panel" aria-labelledby="education-github-heading" hidden>
+              <div class="github-panel-header">
+                <div>
+                  <p class="github-panel-kicker">Live profile data</p>
+                  <h4 id="education-github-heading">GitHub activity</h4>
+                </div>
+                <button class="github-panel-close" id="education-github-close" type="button" aria-label="Collapse GitHub activity">Collapse</button>
+              </div>
+              <p class="github-panel-status" id="education-github-status" role="status" aria-live="polite">Loading public GitHub activity...</p>
+              <div class="github-panel-content" id="education-github-content" hidden>
+                <div class="github-stats" aria-label="GitHub activity totals">
+                  <div class="github-stat">
+                    <span>Commits</span>
+                    <strong id="education-github-commits">—</strong>
+                    <div class="github-stat-bar" aria-hidden="true"><span id="education-github-commits-bar"></span></div>
+                    <small>This year</small>
+                  </div>
+                  <div class="github-stat">
+                    <span>Pull requests</span>
+                    <strong id="education-github-pull-requests">—</strong>
+                    <div class="github-stat-bar" aria-hidden="true"><span id="education-github-pull-requests-bar"></span></div>
+                    <small>This year</small>
+                  </div>
+                  <div class="github-stat">
+                    <span>Issues</span>
+                    <strong id="education-github-issues">—</strong>
+                    <div class="github-stat-bar" aria-hidden="true"><span id="education-github-issues-bar"></span></div>
+                    <small>This year</small>
+                  </div>
+                </div>
+                <section class="github-calendar-section" aria-labelledby="education-github-calendar-heading">
+                  <div class="github-section-heading">
+                    <h5 id="education-github-calendar-heading">Contribution calendar</h5>
+                    <span id="education-github-contribution-count"></span>
+                  </div>
+                  <p class="github-calendar-hint">Scroll sideways to explore the rest of the year.</p>
+                  <div class="github-calendar-viewport" id="education-github-calendar-viewport" tabindex="0" role="region" aria-label="Scrollable GitHub contribution calendar">
+                    <div class="github-calendar-content">
+                      <div class="github-calendar-months" id="education-github-months" aria-hidden="true"></div>
+                      <div class="github-calendar-layout">
+                        <div class="github-weekday-labels" aria-hidden="true">
+                          <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+                        </div>
+                        <div class="github-calendar-grid" id="education-github-calendar" role="img" aria-label="GitHub contribution activity by day"></div>
+                      </div>
+                    </div>
+                  </div>
+                </section>
+                <section class="github-activity-section" aria-labelledby="education-github-activity-heading">
+                  <div class="github-section-heading">
+                    <h5 id="education-github-activity-heading">Recent public activity</h5>
+                    <span>Last 90 days</span>
+                  </div>
+                  <ol class="github-activity-list" id="education-github-activity-list"></ol>
+                </section>
+              </div>
+              <a class="github-profile-link" href="https://github.com/rudhrarajput1" target="_blank" rel="noopener noreferrer">
+                Open GitHub profile <span aria-hidden="true">&nearr;</span>
+              </a>
+            </section>
+          </div>
+         </div>
+       </div>
     </div>
   </div>
 </section>
@@ -236,6 +358,18 @@
     <div class="orbit-center">
       <h2>PROJECTS</h2>
     </div>
+    <button class="orbit-click-badge" id="orbit-click-hint" type="button" aria-label="Reveal project cards">
+      <div class="orbit-click-badge-glass"></div>
+      <svg viewBox="0 0 100 100" class="orbit-click-badge-ring">
+        <defs>
+          <path id="orbit-click-path" d="M 50,50 m -38,0 a 38,38 0 1,1 76,0 a 38,38 0 1,1 -76,0" />
+        </defs>
+        <text>
+          <textPath href="#orbit-click-path" startOffset="50%" text-anchor="middle">CLICK TO OPEN • CLICK TO OPEN •</textPath>
+        </text>
+      </svg>
+      <span class="orbit-click-badge-icon" aria-hidden="true"></span>
+    </button>
     <div class="orbit-ring" id="orbit-ring">
       <div class="orbit-card" data-index="0" role="button" tabindex="0" aria-label="AI News Widget">
         <video class="preview" muted loop preload="metadata" src="assets/videos/ai-news-widget.mp4"></video>
@@ -305,5 +439,6 @@
 
   <script src="js/script.js"></script>
   <script src="js/ai-widget.js"></script>
+  <script src="js/github-activity.js"></script>
 </body>
 </html>

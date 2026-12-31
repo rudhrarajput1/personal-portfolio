@@ -325,6 +325,7 @@ const projectsSection = document.getElementById('projects');
 const orbitRing = document.getElementById('orbit-ring');
 
 if (projectsSection && orbitRing) {
+  const orbitClickHint = document.getElementById('orbit-click-hint');
   const cards = Array.from(orbitRing.querySelectorAll('.orbit-card'));
   const INTRO_INDEX = 0;
   const CENTER_INDEX = cards.length > 1 ? 1 : 0;
@@ -406,6 +407,7 @@ if (projectsSection && orbitRing) {
   function revealCards() {
     if (expanded) return;
     expanded = true;
+    if (orbitClickHint) orbitClickHint.classList.remove('show');
     orbitRing.classList.add('is-expanded');
     cards.forEach((card) => {
       card.setAttribute('aria-hidden', 'false');
@@ -425,6 +427,8 @@ if (projectsSection && orbitRing) {
     orbitRing.classList.add('is-expanding');
     setCardLayout();
   }
+
+  if (orbitClickHint) orbitClickHint.addEventListener('click', revealCards);
 
   function handleCardAction(index) {
     if (!expanded) {
@@ -490,6 +494,11 @@ if (projectsSection && orbitRing) {
     const projectObserver = new IntersectionObserver((entries, observer) => {
       if (entries.some((entry) => entry.isIntersecting)) {
         orbitRing.classList.add('is-visible');
+        if (orbitClickHint) {
+          setTimeout(() => {
+            if (!expanded) orbitClickHint.classList.add('show');
+          }, 500);
+        }
         observer.disconnect();
       }
     }, { threshold: 0.25 });
@@ -566,15 +575,117 @@ fetch('deploy-info.json')
   });
 
 
-  const eduCard = document.getElementById('education-card');
+const eduCard = document.getElementById('education-card');
 if (eduCard) {
-  eduCard.addEventListener('mousemove', (e) => {
+  const eduBackButton = document.getElementById('education-back-button');
+  const educationBackContent = eduCard.querySelector('.education-back-content');
+  let closeTimer = null;
+  let openScrollResetTimer = null;
+  let educationCardPlaceholder = null;
+  let bodyOverflowBeforeOpen = '';
+
+  const setEducationFlip = (isFlipped) => {
+    eduCard.classList.toggle('is-flipped', isFlipped);
+    eduCard.setAttribute('aria-expanded', String(isFlipped));
+    eduCard.querySelector('.education-card-front').setAttribute('aria-hidden', String(isFlipped));
+    eduCard.querySelector('.education-card-back').setAttribute('aria-hidden', String(!isFlipped));
+  };
+
+  const openEducationBack = () => {
+    if (eduCard.classList.contains('is-fullscreen')) return;
+
     const rect = eduCard.getBoundingClientRect();
-    const x = (e.clientX - rect.left) / rect.width - 0.5;
-    const y = (e.clientY - rect.top) / rect.height - 0.5;
-    eduCard.style.transform = `rotateY(${x * 12}deg) rotateX(${-y * 12}deg)`;
+    if (rect.width === 0 || rect.height === 0) {
+      throw new Error('Education card cannot open while it has no visible size');
+    }
+
+    educationCardPlaceholder = document.createElement('div');
+    educationCardPlaceholder.className = 'education-card-placeholder';
+    educationCardPlaceholder.style.height = `${eduCard.offsetHeight}px`;
+    eduCard.parentNode.insertBefore(educationCardPlaceholder, eduCard);
+    document.body.appendChild(eduCard);
+
+    eduCard.style.setProperty('--education-left', `${rect.left}px`);
+    eduCard.style.setProperty('--education-top', `${rect.top}px`);
+    eduCard.style.setProperty('--education-width', `${rect.width}px`);
+    eduCard.style.setProperty('--education-height', `${rect.height}px`);
+    bodyOverflowBeforeOpen = document.body.style.overflow;
+    if (educationBackContent) educationBackContent.scrollTop = 0;
+    eduCard.classList.add('is-fullscreen');
+    document.body.style.overflow = 'hidden';
+    setEducationFlip(true);
+
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => {
+        eduCard.classList.add('is-open');
+        if (openScrollResetTimer) window.clearTimeout(openScrollResetTimer);
+        openScrollResetTimer = window.setTimeout(() => {
+          if (educationBackContent && eduCard.classList.contains('is-open')) {
+            educationBackContent.scrollTop = 0;
+          }
+          openScrollResetTimer = null;
+        }, window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 700);
+      });
+    });
+  };
+
+  const closeEducationBack = () => {
+    if (!eduCard.classList.contains('is-fullscreen')) {
+      setEducationFlip(false);
+      return;
+    }
+    if (eduCard.classList.contains('is-closing')) return;
+
+    if (openScrollResetTimer) {
+      window.clearTimeout(openScrollResetTimer);
+      openScrollResetTimer = null;
+    }
+    eduCard.classList.add('is-closing');
+    if (eduBackButton) eduBackButton.disabled = true;
+    eduCard.classList.remove('is-open');
+
+    if (closeTimer) window.clearTimeout(closeTimer);
+    closeTimer = window.setTimeout(() => {
+      eduCard.classList.remove('is-fullscreen');
+      eduCard.classList.remove('is-closing');
+      eduCard.removeAttribute('style');
+      eduCard.classList.remove('is-flipped');
+      setEducationFlip(false);
+      if (educationBackContent) educationBackContent.scrollTop = 0;
+      if (educationCardPlaceholder && educationCardPlaceholder.parentNode) {
+        educationCardPlaceholder.parentNode.insertBefore(eduCard, educationCardPlaceholder);
+        educationCardPlaceholder.remove();
+      }
+      educationCardPlaceholder = null;
+      if (eduBackButton) eduBackButton.disabled = false;
+      document.body.style.overflow = bodyOverflowBeforeOpen;
+      eduCard.focus();
+      closeTimer = null;
+    }, window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 650);
+  };
+
+  eduCard.addEventListener('click', () => {
+    if (!eduCard.classList.contains('is-fullscreen')) openEducationBack();
   });
-  eduCard.addEventListener('mouseleave', () => {
-    eduCard.style.transform = 'rotateY(0deg) rotateX(0deg)';
+
+  eduCard.addEventListener('keydown', (event) => {
+    if (event.target !== eduCard) return;
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      openEducationBack();
+    }
+  });
+
+  if (eduBackButton) {
+    eduBackButton.addEventListener('click', (event) => {
+      event.stopPropagation();
+      closeEducationBack();
+    });
+  }
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && eduCard.classList.contains('is-fullscreen')) {
+      closeEducationBack();
+    }
   });
 }
