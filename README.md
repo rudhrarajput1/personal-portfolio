@@ -37,7 +37,7 @@ backend/
 ## Running locally
 
 **Frontend**
-Open `frontend/index.html` with a live-reload tool (e.g. VS Code's Live Server extension).
+Serve `frontend/index.html` over HTTP with a live-reload tool (e.g. VS Code's Live Server extension). Do not open it directly as a `file://` URL; browsers may block local video playback.
 
 **Backend**
 ```bash
