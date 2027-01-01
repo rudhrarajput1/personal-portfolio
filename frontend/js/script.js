@@ -328,19 +328,59 @@ if (projectsSection && orbitRing) {
   const orbitClickHint = document.getElementById('orbit-click-hint');
   const cards = Array.from(orbitRing.querySelectorAll('.orbit-card'));
   const INTRO_INDEX = 0;
-  const CENTER_INDEX = cards.length > 1 ? 1 : 0;
+  const CENTER_INDEX = INTRO_INDEX;
   const FAN_DURATION = 900;
   const FAN_STAGGER = 70;
   const FOCUS_DURATION = 520;
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let expanded = false;
   let focusedIndex = null;
+  let pageLoaded = document.readyState === 'complete';
+  let projectsVisible = false;
+  let projectPreviewsStarted = false;
+  const projectPreviewStarters = [];
+
+  cards.forEach((card) => {
+    const preview = card.querySelector('video.preview');
+    if (!preview) return;
+
+    const showPreviewFallback = (error) => {
+      if (card.classList.contains('is-preview-fallback')) return;
+      card.classList.add('is-preview-fallback');
+      console.warn(`Project preview unavailable for "${card.querySelector('.label').textContent.trim()}".`, error);
+    };
+
+    preview.muted = true;
+    preview.playsInline = true;
+    const playPreview = () => {
+      preview.play().catch(showPreviewFallback);
+    };
+    preview.addEventListener('error', () => showPreviewFallback(preview.error));
+    if (preview.error) {
+      showPreviewFallback(preview.error);
+    } else {
+      projectPreviewStarters.push(playPreview);
+    }
+  });
+
+  function startProjectPreviews() {
+    if (!pageLoaded || !projectsVisible || projectPreviewsStarted) return;
+    projectPreviewsStarted = true;
+    projectPreviewStarters.forEach((startPreview) => startPreview());
+  }
+
+  window.addEventListener('load', () => {
+    pageLoaded = true;
+    startProjectPreviews();
+  }, { once: true });
 
   orbitRing.style.setProperty('--fan-duration', `${FAN_DURATION}ms`);
   orbitRing.style.setProperty('--focus-duration', `${FOCUS_DURATION}ms`);
 
   function setCardLayout() {
-    const spacing = Math.min(cards[0].offsetWidth * 0.68, orbitRing.clientWidth * 0.34);
+    const sideCardWidth = cards[0].offsetWidth * 0.84;
+    const viewportSpacing = Math.max(0, (window.innerWidth - sideCardWidth) / 2);
+    const spacing = Math.min(cards[0].offsetWidth * 0.68, orbitRing.clientWidth * 0.34, viewportSpacing);
 
     cards.forEach((card, index) => {
       const slot = (index - CENTER_INDEX + cards.length) % cards.length;
@@ -353,7 +393,7 @@ if (projectsSection && orbitRing) {
       let zIndex = 10;
 
       if (slot === 1) {
-        x = spacing * 0.68;
+        x = spacing;
         y = 12;
         z = -75;
         rotateY = -34;
@@ -361,7 +401,7 @@ if (projectsSection && orbitRing) {
         scale = 0.84;
         zIndex = 5;
       } else if (slot === cards.length - 1) {
-        x = -spacing * 0.68;
+        x = -spacing;
         z = -80;
         rotateY = 34;
         rotateZ = -3;
@@ -493,7 +533,9 @@ if (projectsSection && orbitRing) {
   if ('IntersectionObserver' in window) {
     const projectObserver = new IntersectionObserver((entries, observer) => {
       if (entries.some((entry) => entry.isIntersecting)) {
+        projectsVisible = true;
         orbitRing.classList.add('is-visible');
+        startProjectPreviews();
         if (orbitClickHint) {
           setTimeout(() => {
             if (!expanded) orbitClickHint.classList.add('show');
@@ -504,7 +546,9 @@ if (projectsSection && orbitRing) {
     }, { threshold: 0.25 });
     projectObserver.observe(projectsSection);
   } else {
+    projectsVisible = true;
     orbitRing.classList.add('is-visible');
+    startProjectPreviews();
   }
 }
 
