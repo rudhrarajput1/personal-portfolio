@@ -143,7 +143,7 @@ function scheduleEducationCurveDraw(delay) {
 if (educationCardForCurves) {
   const educationOpenObserver = new MutationObserver(() => {
     if (educationCardForCurves.classList.contains('is-open')) {
-      scheduleEducationCurveDraw(1300);
+      scheduleEducationCurveDraw(950);
     }
   });
   educationOpenObserver.observe(educationCardForCurves, { attributes: true, attributeFilter: ['class'] });
@@ -151,7 +151,7 @@ if (educationCardForCurves) {
   window.addEventListener('resize', () => scheduleEducationCurveDraw(120));
 
   if ('ResizeObserver' in window) {
-    const educationResizeObserver = new ResizeObserver(() => scheduleEducationCurveDraw(1300));
+    const educationResizeObserver = new ResizeObserver(() => scheduleEducationCurveDraw(950));
     educationCardForCurves.querySelectorAll('.education-learning-group').forEach((group) => {
       educationResizeObserver.observe(group);
     });
