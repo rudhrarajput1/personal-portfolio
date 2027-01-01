@@ -88,7 +88,7 @@ a { text-decoration: none; color: inherit; }
   font-family: "Bebas Neue", sans-serif;
   font-size: clamp(4rem, 13vw, 11rem);
   line-height: 1;
-  color: #fff;
+  color: #d6d5d5f8;
   opacity: 0;
   transform: rotateX(var(--letter-tilt-x)) rotateY(var(--letter-tilt-y)) rotateY(var(--letter-intro-yaw)) rotateX(-75deg) translateY(28px) translateZ(-90px);
   transform-origin: 50% 100%;
@@ -109,7 +109,7 @@ a { text-decoration: none; color: inherit; }
   position: absolute;
   right: 5vw;
   bottom: 5vh;
-  color: #fff;
+  color: #fffffff7;
   font-size: 0.72rem;
   letter-spacing: 0.16em;
   opacity: 0.68;
@@ -350,7 +350,7 @@ section h2 {
   position: absolute;
   top: 50%;
   left: 50%;
-  transform: translate(-50%, -50%);
+  transform: translate(-50%, -38%);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -816,17 +816,17 @@ section h2 {
 
 .education-curve {
   fill: none;
-  stroke: rgba(255, 255, 255, 0.34);
+  stroke: var(--education-accent);
   stroke-width: 1;
   stroke-linecap: round;
   stroke-linejoin: round;
-  opacity: 0.78;
+  opacity: 0.45;
 }
 
 .education-cross-curve {
   stroke: var(--education-accent);
   stroke-width: 1.35;
-  opacity: 0.7;
+  opacity: 0.85;
 }
 
 .education-cross-curve-point {
@@ -1758,6 +1758,40 @@ a *, button *, .fan-card *, [data-cursor] * {
     transform var(--focus-duration, 520ms) cubic-bezier(0.22, 1, 0.36, 1),
     opacity 300ms ease-out;
 }
+
+.orbit-card.is-preview-fallback {
+  background: linear-gradient(135deg, #172033, #11141b);
+}
+
+.orbit-card.is-preview-fallback::before,
+.orbit-card.is-preview-fallback::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  pointer-events: none;
+}
+
+.orbit-card.is-preview-fallback::before {
+  background: radial-gradient(circle at 72% 30%, var(--preview-glow, rgba(251, 191, 36, 0.32)), transparent 34%);
+}
+
+.orbit-card.is-preview-fallback::after {
+  inset: 14%;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 12px;
+  box-shadow: inset 0 0 42px rgba(255, 255, 255, 0.035);
+}
+
+.orbit-card.is-preview-fallback[data-index="1"] { --preview-glow: rgba(34, 211, 238, 0.32); }
+.orbit-card.is-preview-fallback[data-index="2"] { --preview-glow: rgba(167, 139, 250, 0.32); }
+.orbit-card.is-preview-fallback[data-index="3"] { --preview-glow: rgba(74, 222, 128, 0.3); }
+.orbit-card.is-preview-fallback .preview { display: none; }
+.orbit-card.is-preview-fallback .label {
+  left: 22px;
+  bottom: 18px;
+  font-size: clamp(1rem, 2.2vw, 1.35rem);
+}
+
 [data-theme="light"] .orbit-card {
   box-shadow: 0 12px 28px rgba(0, 0, 0, 0.22), 0 3px 8px rgba(0, 0, 0, 0.14);
   border-color: rgba(0, 0, 0, 0.25);
@@ -1774,7 +1808,7 @@ a *, button *, .fan-card *, [data-cursor] * {
 }
 
 .orbit-ring.is-focused .orbit-card:not(.is-focused-card) {
-  opacity: 0.16;
+  opacity: 0.35;
 }
 
 .orbit-ring.is-focused .orbit-card.is-focused-card {
@@ -2028,7 +2062,7 @@ a *, button *, .fan-card *, [data-cursor] * {
 
 #contact button {
   padding: 14px;
-  border: 1px solid rgba(255,255,255,0.3);
+  border: 1px solid rgba(255, 255, 255, 0.618);
   border-radius: 8px;
   background: rgba(255,255,255,0.1);
   color: inherit;
@@ -2062,7 +2096,6 @@ a *, button *, .fan-card *, [data-cursor] * {
   bottom: 20%;
   height: 64px;
   z-index: 0;
-  background: radial-gradient(ellipse, rgba(45,212,191,0.32), transparent 70%);
   filter: blur(18px);
   pointer-events: none;
 }
