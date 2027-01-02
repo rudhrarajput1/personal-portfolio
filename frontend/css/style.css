@@ -201,8 +201,33 @@ a { text-decoration: none; color: inherit; }
 }
 
 .nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
   justify-self: end;
   margin-left: 48px;
+}
+
+.github-nav-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  color: inherit;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.github-nav-link:hover,
+.github-nav-link:focus-visible {
+  opacity: 0.72;
+  transform: translateY(-1px);
+}
+
+.github-nav-link svg {
+  display: block;
+  width: 22px;
+  height: 22px;
 }
 
 [data-theme="light"] #navbar a {
@@ -421,7 +446,7 @@ section h2 {
   flex-direction: column;
   align-items: flex-start;
   justify-content: space-between;
-  text-align: center;
+  text-align: left;
   padding: 24px;
   opacity: 0;
   transition: opacity 0.4s ease;
@@ -438,9 +463,10 @@ section h2 {
 }
 
 .about-window-content p {
-  max-width: 420px;
-  margin: 0 0 1.25rem;
-  line-height: 1.65;
+  max-width: min(680px, calc(100% - 48px));
+  margin: 0.35rem 0 1.25rem;
+  line-height: 1.55;
+  text-wrap: balance;
 }
 
 .about-buttons {
@@ -619,10 +645,22 @@ section h2 {
   min-height: 330px;
   cursor: pointer;
   perspective: 1200px;
+  transform: perspective(1000px)
+    rotateX(calc(var(--education-hover-tilt-x, 0deg) + var(--education-tilt-x, 0deg)))
+    rotateY(calc(var(--education-hover-tilt-y, 0deg) + var(--education-tilt-y, 0deg)));
+  transform-style: preserve-3d;
+  transition: transform 180ms ease-out;
 }
 
 .education-card:hover {
   filter: brightness(1.03);
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .education-card:hover:not(.is-fullscreen) {
+    --education-hover-tilt-x: 2deg;
+    --education-hover-tilt-y: -3deg;
+  }
 }
 
 .education-card-inner {
@@ -680,6 +718,7 @@ section h2 {
   max-width: none;
   min-height: 0;
   perspective: 1400px;
+  transform: none;
   transition:
     left 0.65s cubic-bezier(0.76, 0, 0.24, 1),
     top 0.65s cubic-bezier(0.76, 0, 0.24, 1),
@@ -2050,30 +2089,32 @@ a *, button *, .fan-card *, [data-cursor] * {
 #contact input,
 #contact textarea {
   padding: 0.8rem 0.9rem;
-  border: 1px solid rgba(255,255,255,0.2);
+  border: 2px solid var(--text);
   border-radius: 8px;
-  background: rgba(255,255,255,0.05);
+  background: var(--bg);
   color: inherit;
   font: inherit;
   line-height: 1.5;
+  box-shadow: 0 12px 28px rgba(14, 13, 13, 0.24);
 }
 
 #contact textarea { min-height: 140px; resize: vertical; }
 
 #contact button {
   padding: 14px;
-  border: 1px solid rgba(255, 255, 255, 0.618);
+  border: 1px solid var(--text);
   border-radius: 8px;
-  background: rgba(255,255,255,0.1);
-  color: inherit;
+  background: var(--text);
+  color: var(--bg);
   font: inherit;
   cursor: pointer;
   width: fit-content;
-  transition: background 0.2s ease;
+  transition: filter 0.2s ease;
+  box-shadow: 0 4px 14px var(--shadow);
 }
 
 #contact button:hover {
-  background: rgba(255, 255, 255, 0.18);
+  filter: brightness(1.2);
 }
 
 #contact {
@@ -2113,6 +2154,34 @@ a *, button *, .fan-card *, [data-cursor] * {
 #contact form {
   position: relative;
   z-index: 1;
+}
+
+.contact-github-link {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: center;
+  width: 44px;
+  height: 44px;
+  margin-top: 28px;
+  border: 1px solid rgba(255,255,255,0.35);
+  border-radius: 50%;
+  color: inherit;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.contact-github-link:hover,
+.contact-github-link:focus-visible {
+  background: rgba(255,255,255,0.1);
+  transform: translateY(-2px);
+}
+
+.contact-github-link svg {
+  display: block;
+  width: 22px;
+  height: 22px;
 }
 
 /* ===== Footer ===== */
