@@ -627,6 +627,27 @@ if (eduCard) {
   let openScrollResetTimer = null;
   let educationCardPlaceholder = null;
   let bodyOverflowBeforeOpen = '';
+  const canTiltEducationCard = window.matchMedia('(hover: hover) and (pointer: fine)').matches
+    && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const resetEducationTilt = () => {
+    eduCard.style.setProperty('--education-tilt-x', '0deg');
+    eduCard.style.setProperty('--education-tilt-y', '0deg');
+  };
+
+  if (canTiltEducationCard) {
+    eduCard.addEventListener('pointermove', (event) => {
+      if (eduCard.classList.contains('is-fullscreen')) return;
+
+      const rect = eduCard.getBoundingClientRect();
+      const horizontalPosition = (event.clientX - rect.left) / rect.width - 0.5;
+      const verticalPosition = (event.clientY - rect.top) / rect.height - 0.5;
+      eduCard.style.setProperty('--education-tilt-x', `${-verticalPosition * 12}deg`);
+      eduCard.style.setProperty('--education-tilt-y', `${horizontalPosition * 15}deg`);
+    });
+
+    eduCard.addEventListener('pointerleave', resetEducationTilt);
+  }
 
   const setEducationFlip = (isFlipped) => {
     eduCard.classList.toggle('is-flipped', isFlipped);
@@ -638,6 +659,7 @@ if (eduCard) {
   const openEducationBack = () => {
     if (eduCard.classList.contains('is-fullscreen')) return;
 
+    resetEducationTilt();
     const rect = eduCard.getBoundingClientRect();
     if (rect.width === 0 || rect.height === 0) {
       throw new Error('Education card cannot open while it has no visible size');
